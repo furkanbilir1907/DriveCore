@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveCore</title>
+    <style>
+        :root {
+            --bg: #0b0f14;
+            --surface: #121821;
+            --surface-2: #182231;
+            --line: #273244;
+            --text: #eef4fb;
+            --muted: #94a3b8;
+            --blue: #2563eb;
+            --cyan: #06b6d4;
+            --green: #16a34a;
+            --red: #dc2626;
+            --amber: #d97706;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            letter-spacing: 0;
+        }
+
+        button, input, select, textarea {
+            font: inherit;
+        }
+
+        button {
+            min-height: 38px;
+            border: 0;
+            border-radius: 7px;
+            padding: 9px 13px;
+            background: var(--blue);
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button.secondary {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--line);
+        }
+
+        button.danger {
+            background: var(--red);
+        }
+
+        button.success {
+            background: var(--green);
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: .55;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            background: #0d131c;
+            color: var(--text);
+            padding: 10px 11px;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 86px;
+            resize: vertical;
+        }
+
+        label {
+            display: grid;
+            gap: 6px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 11px 10px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .sidebar {
+            width: 270px;
+            min-width: 270px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 24px 18px;
+            border-right: 1px solid var(--line);
+            background: #0e141d;
+        }
+
+        .brand {
+            display: grid;
+            gap: 3px;
+        }
+
+        .brand strong {
+            font-size: 23px;
+            color: var(--text);
+        }
+
+        .brand span {
+            color: var(--cyan);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .nav {
+            display: grid;
+            gap: 7px;
+        }
+
+        .nav-item {
+            border-radius: 7px;
+            padding: 12px;
+            color: var(--muted);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--surface-2);
+            color: var(--text);
+        }
+
+        .session {
+            margin-top: auto;
+            display: grid;
+            gap: 10px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+        }
+
+        .session-name {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .session-mail {
+            color: var(--muted);
+            font-size: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px;
+        }
+
+        .page {
+            display: none;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .topline {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 30px;
+            line-height: 1.15;
+        }
+
+        h2 {
+            margin: 0 0 14px;
+            font-size: 20px;
+        }
+
+        h3 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        p {
+            color: var(--muted);
+            margin: 6px 0 0;
+            line-height: 1.5;
+        }
+
+        .hero {
+            min-height: 260px;
+            display: grid;
+            align-content: end;
+            gap: 18px;
+            padding: 28px;
+            border-radius: 8px;
+            background:
+                linear-gradient(90deg, rgba(11, 15, 20, .94), rgba(11, 15, 20, .52)),
+                url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1600&q=80");
+            background-size: cover;
+            background-position: center;
+            border: 1px solid var(--line);
+        }
+
+        .hero h1 {
+            max-width: 560px;
+            font-size: 38px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: minmax(280px, 390px) 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .form-grid .full {
+            grid-column: 1 / -1;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            align-items: center;
+        }
+
+        .list-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+            gap: 12px;
+        }
+
+        .item {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #0d131c;
+            padding: 14px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .item.selected {
+            border-color: var(--cyan);
+            box-shadow: inset 0 0 0 1px var(--cyan);
+        }
+
+        .meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .price {
+            color: var(--green);
+            font-weight: 800;
+        }
+
+        .driver-rating {
+            color: #fbbf24;
+            font-weight: 800;
+        }
+
+        .driver-comment {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .order-actions {
+            min-width: 260px;
+            display: grid;
+            gap: 9px;
+        }
+
+        .review-box {
+            display: grid;
+            gap: 8px;
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #0d131c;
+        }
+
+        .review-row {
+            display: grid;
+            grid-template-columns: minmax(100px, 130px) 1fr;
+            gap: 8px;
+        }
+
+        .review-box textarea {
+            min-height: 58px;
+        }
+
+        .review-summary {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            min-height: 24px;
+            border-radius: 999px;
+            padding: 3px 9px;
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--surface-2);
+        }
+
+        .status.ok {
+            background: var(--green);
+        }
+
+        .status.warn {
+            background: var(--amber);
+        }
+
+        .status.bad {
+            background: var(--red);
+        }
+
+        .quote {
+            display: grid;
+            gap: 9px;
+            margin-top: 14px;
+        }
+
+        .quote-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            color: var(--muted);
+        }
+
+        .quote-row.total {
+            color: var(--text);
+            font-size: 18px;
+            font-weight: 800;
+            padding-top: 10px;
+            border-top: 1px solid var(--line);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tabs button {
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+        }
+
+        .tabs button.active {
+            background: var(--blue);
+            border-color: var(--blue);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .toast {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 20;
+            max-width: 380px;
+            display: none;
+            border-radius: 8px;
+            padding: 13px 15px;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, .35);
+        }
+
+        .toast.ok {
+            border-color: rgba(22, 163, 74, .75);
+        }
+
+        .toast.bad {
+            border-color: rgba(220, 38, 38, .8);
+        }
+
+        .empty {
+            color: var(--muted);
+            border: 1px dashed var(--line);
+            border-radius: 8px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .photo-preview {
+            width: 100%;
+            max-height: 190px;
+            display: none;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            background: #0d131c;
+        }
+
+        .profile-photo-picker {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #0d131c;
+        }
+
+        .profile-avatar {
+            width: 104px;
+            height: 104px;
+            flex: 0 0 104px;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border-radius: 50%;
+            border: 2px solid var(--line);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            display: none;
+            object-fit: cover;
+        }
+
+        .profile-photo-controls {
+            flex: 1;
+            min-width: 0;
+            display: grid;
+            gap: 9px;
+        }
+
+        .profile-photo-actions {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 9px;
+        }
+
+        .profile-photo-name {
+            min-width: 0;
+            color: var(--muted);
+            font-size: 12px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .thumb {
+            width: 46px;
+            height: 46px;
+            object-fit: cover;
+            border-radius: 7px;
+            border: 1px solid var(--line);
+            background: #0d131c;
+        }
+
+        @media (max-width: 920px) {
+            body {
+                display: block;
+                overflow: auto;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                height: auto;
+            }
+
+            .main {
+                padding: 18px;
+            }
+
+            .two-col,
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-photo-picker {
+                align-items: flex-start;
+            }
+
+            .review-row {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <strong>DriveCore</strong>
+            <span>Araç ve sürücü kiralama</span>
+        </div>
+
+        <nav class="nav">
+            <div class="nav-item active" data-page="home" onclick="showPage('home', this)">Anasayfa</div>
+            <div class="nav-item" data-page="rent" onclick="showPage('rent', this)">Kiralama</div>
+            <div class="nav-item" data-page="vehicles" onclick="showPage('vehicles', this)">Araçlar</div>
+            <div class="nav-item" data-page="drivers" onclick="showPage('drivers', this)">Sürücüler</div>
+            <div class="nav-item" data-page="orders" onclick="showPage('orders', this)">İşlemlerim</div>
+            <div class="nav-item" data-page="profile" onclick="showPage('profile', this)">Profilim</div>
+            <div class="nav-item" data-page="about" onclick="showPage('about', this)">Hakkımızda</div>
+            <div class="nav-item" data-page="contact" onclick="showPage('contact', this)">İletişim</div>
+            <div class="nav-item" data-page="admin" onclick="showPage('admin', this)">Yönetim</div>
+        </nav>
+
+        <div class="session">
+            <div>
+                <div id="sessionName" class="session-name">Misafir</div>
+                <div id="sessionMail" class="session-mail">Hesap aç veya giriş yap</div>
+            </div>
+            <button id="sessionButton" class="secondary" onclick="showPage('profile')">Giriş yap</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <section id="home" class="page active">
+            <div class="hero">
+                <div>
+                    <h1>DriveCore ile planlı, güvenli ve hızlı kiralama.</h1>
+                    <p>İhtiyacınıza en uygun aracı ve profesyonel sürücü desteğini saniyeler içinde belirleyin. Güvenli, şeffaf ve tamamen size özel bir kiralama deneyimine hazır mısınız?</p>
+                </div>
+                <div class="actions">
+                    <button onclick="showPage('rent')">Kiralama başlat</button>
+                    <button class="secondary" onclick="showPage('vehicles')">Filoyu gör</button>
+                </div>
+            </div>
+
+            <div class="grid" style="margin-top:16px;">
+                <div class="panel">
+                    <h3>Esnek seçim</h3>
+                    <p>DriveCore özgürlük sunar. İster kendi rotanızı çizin, ister profesyonel sürücü ağımızla konforun tadını çıkarın. Seçim tamamen sizin.</p>
+                </div>
+                <div class="panel">
+                    <h3>Kupon desteği</h3>
+                    <p>Ayrıcalıklı sürüş sadece bir kod uzağınızda. DriveCore sadakat sistemine özel indirim kuponlarıyla, premium hizmete avantajlı fiyatlarla ulaşın.</p>
+                </div>
+                <div class="panel">
+                    <h3>İptal yönetimi</h3>
+                    <p>Planlarınız mı değişti? Hiç sorun değil. Gelişmiş kullanıcı panelimiz üzerinden aktif rezervasyonlarınızı tek tıkla yönetin veya iptal edin.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="rent" class="page">
+            <div class="topline">
+                <div>
+                    <h1>Kiralama</h1>
+                    <p>Tarih aralığını seç, uygun araç ve sürücüleri listele.</p>
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="panel">
+                    <h2>Arama</h2>
+                    <div class="form-grid">
+                        <label class="full">Başlangıç
+                            <input type="datetime-local" id="rentStart">
+                        </label>
+                        <label class="full">Bitiş
+                            <input type="datetime-local" id="rentEnd">
+                        </label>
+                        <button class="full" onclick="musaitlikAra()">Uygun seçenekleri getir</button>
+                    </div>
+
+                    <div class="quote">
+                        <div class="quote-row"><span>Araç</span><strong id="quoteCar">Seçilmedi</strong></div>
+                        <div class="quote-row"><span>Sürücü</span><strong id="quoteDriver">Seçilmedi</strong></div>
+                        <div class="quote-row"><span>Ara toplam</span><strong id="quoteSubtotal">0 TL</strong></div>
+                        <div class="quote-row"><span>İndirim</span><strong id="quoteDiscount">0 TL</strong></div>
+                        <div class="quote-row total"><span>Toplam</span><strong id="quoteTotal">0 TL</strong></div>
+                    </div>
+
+                    <div class="form-grid" style="margin-top:14px;">
+                        <label class="full">Kupon kodu
+                            <input type="text" id="couponCode" placeholder="Örn: DRIVE10">
+                        </label>
+                        <button class="secondary" onclick="kuponUygula()">Kupon uygula</button>
+                        <button class="success" onclick="kiralamaOlustur()">Kiralamayı onayla</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="tabs">
+                        <button class="active" onclick="showRentTab('availableCars', this)">Araçlar</button>
+                        <button onclick="showRentTab('availableDrivers', this)">Sürücüler</button>
+                    </div>
+                    <div id="availableCars" class="tab-panel active">
+                        <div id="availableCarList" class="list-grid">
+                            <div class="empty">Henüz tarih aralığı seçilmedi.</div>
+                        </div>
+                    </div>
+                    <div id="availableDrivers" class="tab-panel">
+                        <div id="availableDriverList" class="list-grid">
+                            <div class="empty">Henüz tarih aralığı seçilmedi.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="vehicles" class="page">
+            <div class="topline">
+                <div>
+                    <h1>Araç Filosu</h1>
+                    <p>Admin panelinde eklenen araçlar burada listelenir.</p>
+                </div>
+                <button class="secondary" onclick="send({Islem:'FILO_LISTELE'})">Yenile</button>
+            </div>
+            <div id="vehicle-container" class="list-grid"></div>
+        </section>
+
+        <section id="drivers" class="page">
+            <div class="topline">
+                <div>
+                    <h1>Sürücüler</h1>
+                    <p>Admin panelinde eklenen sürücüler burada listelenir.</p>
+                </div>
+                <button class="secondary" onclick="send({Islem:'SURUCU_LISTELE'})">Yenile</button>
+            </div>
+            <div id="driver-container" class="list-grid"></div>
+        </section>
+
+        <section id="orders" class="page">
+            <div class="topline">
+                <div>
+                    <h1>İşlemlerim</h1>
+                    <p>Aktif ve geçmiş kiralama kayıtların.</p>
+                </div>
+                <div class="actions">
+                    <button class="secondary" onclick="send({Islem:'KIRALAMALARIM_LISTELE'})">Yenile</button>
+                    <button class="danger" onclick="kiralamalarimiTemizle()">Kayıtları temizle</button>
+                </div>
+            </div>
+            <div id="ordersContainer" class="panel"></div>
+        </section>
+
+        <section id="profile" class="page">
+            <div class="topline">
+                <div>
+                    <h1>Profilim</h1>
+                    <p>Hesap bilgileri ve profil düzenleme.</p>
+                </div>
+            </div>
+
+            <div class="two-col">
+                <div class="panel">
+                    <h2>Giriş</h2>
+                    <div class="form-grid">
+                        <label class="full">E-posta
+                            <input type="email" id="loginEmail">
+                        </label>
+                        <label class="full">Şifre
+                            <input type="password" id="loginPassword">
+                        </label>
+                        <button onclick="kullaniciGiris()">Giriş yap</button>
+                        <button class="secondary" onclick="kullaniciCikis()">Çıkış yap</button>
+                        <button class="secondary full" onclick="sifrePanelAc()">Şifremi unuttum</button>
+                    </div>
+                    <div id="forgotPanel" class="form-grid" style="display:none; margin-top:14px;">
+                        <label class="full">Hesap e-postası
+                            <input type="email" id="forgotEmail">
+                        </label>
+                        <button class="full" onclick="sifreKoduGonder()">Kod gönder</button>
+                        <label>Kod
+                            <input type="text" id="forgotCode" maxlength="6">
+                        </label>
+                        <label>Yeni şifre
+                            <input type="password" id="forgotNewPassword">
+                        </label>
+                        <button class="success full" onclick="sifreYenile()">Şifreyi yenile</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>Hesap aç</h2>
+                    <div class="form-grid">
+                        <label>Ad
+                            <input type="text" id="registerName">
+                        </label>
+                        <label>Soyad
+                            <input type="text" id="registerSurname">
+                        </label>
+                        <label>E-posta
+                            <input type="email" id="registerEmail">
+                        </label>
+                        <label>Telefon
+                            <input type="text" id="registerPhone">
+                        </label>
+                        <label class="full">Şifre
+                            <input type="password" id="registerPassword">
+                        </label>
+                        <button class="full" onclick="kullaniciKayit()">Hesap oluştur</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel" style="margin-top:16px;">
+                <h2>Profil bilgileri</h2>
+                <div class="form-grid">
+                    <label>Ad
+                        <input type="text" id="profileName">
+                    </label>
+                    <label>Soyad
+                        <input type="text" id="profileSurname">
+                    </label>
+                    <label>E-posta
+                        <input type="email" id="profileEmail">
+                    </label>
+                    <label>Telefon
+                        <input type="text" id="profilePhone">
+                    </label>
+                    <div class="profile-photo-picker full">
+                        <div class="profile-avatar">
+                            <img id="profilePhotoPreview" alt="Profil fotoğrafı">
+                            <span id="profilePhotoInitials">P</span>
+                        </div>
+                        <div class="profile-photo-controls">
+                            <label>Profil fotoğrafı
+                                <input type="file" id="profilePhotoFile" accept="image/*" onchange="profilePhotoSelected(event)">
+                            </label>
+                            <div class="profile-photo-actions">
+                                <div id="profilePhotoName" class="profile-photo-name">Fotoğraf seçilmedi</div>
+                                <button type="button" class="secondary" onclick="profilePhotoClear()">Kaldır</button>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="profilePhoto">
+                    <button onclick="profilGuncelle()">Profili güncelle</button>
+                    <button class="secondary" onclick="send({Islem:'PROFIL_GETIR'})">Bilgileri getir</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="page">
+            <div class="panel">
+                <h1>Hakkımızda</h1>
+                <p>
+                    Yolculuğun Yeni Merkezi: DriveCore
+                    DriveCore, ulaşım dünyasında hızı, güveni ve teknolojiyi tek bir merkezde buluşturmak amacıyla geliştirilmiş dinamik bir araç kiralama ve yönetim platformudur. "Geleceğin Sürüş Deneyimi" vizyonuyla yola çıkan projemiz, kullanıcılarımıza sadece bir araç değil, uçtan uca kusursuz bir yolculuk planı sunmayı hedefler.
+                </p>
+                <p>
+                    Neden DriveCore?
+                    Geleneksel kiralama süreçlerindeki karmaşayı ortadan kaldıran DriveCore; akıllı yönetim paneli, şeffaf kupon sistemleri ve profesyonel sürücü entegrasyonu ile sektördeki dijital dönüşümün bir parçasıdır. Gelişmiş yazılım altyapımız sayesinde, rezervasyon işlemlerinden profil yönetimine kadar her adımda kullanıcı dostu bir deneyim sağlıyoruz.
+                </p>
+                <p>
+                    Vizyonumuz
+                    Teknolojinin gücünü kullanarak mobiliteyi herkes için daha erişilebilir, güvenli ve esnek hale getirmek. DriveCore ile her kullanıcı, kendi yolculuğunun kontrolünü elinde tutar.
+                </p>
+                <p>
+                    Misyonumuz
+                    Yenilikçi yazılım çözümlerimizle, araç ve sürücü hizmetlerini en yüksek standartlarda modernize ederek; hem bireysel hem de kurumsal ihtiyaçlara nokta atışı çözümler üretmek.
+                </p>
+            </div>
+        </section>
+
+        <section id="contact" class="page">
+            <div class="two-col">
+                <div class="panel">
+                    <h1>İletişim</h1>
+                    <p>Telefon: 0507 724 81 91</p>
+                    <p>E-posta: bilirf11@gmail.com</p>
+                    <p>Adres: İstanbul</p>
+                </div>
+                <div class="panel">
+                    <h2>Mesaj</h2>
+                    <div class="form-grid">
+                        <label>Ad soyad
+                            <input type="text">
+                        </label>
+                        <label>E-posta
+                            <input type="email">
+                        </label>
+                        <label class="full">Mesaj
+                            <textarea></textarea>
+                        </label>
+                        <button class="full" onclick="bildirimGoster({Basarili:true, Mesaj:'Mesaj ekranı hazır. Veritabanı bağlantısı sonraki adımda eklenecek.'})">Gönder</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="admin" class="page">
+            <div class="topline">
+                <div>
+                    <h1>Yönetim Paneli</h1>
+                    <p>Araç, sürücü ve kupon kayıtları.</p>
+                </div>
+            </div>
+
+            <div id="adminLogin" class="panel" style="max-width:430px;">
+                <h2>Admin girişi</h2>
+                <div class="form-grid">
+                    <label class="full">Admin şifresi
+                        <input type="password" id="adminPass">
+                    </label>
+                    <button class="full" onclick="adminGiris()">Giriş yap</button>
+                </div>
+            </div>
+
+            <div id="adminContent" style="display:none;">
+                <div class="actions" style="justify-content:flex-end; margin-bottom:14px;">
+                    <button class="secondary" onclick="adminCikis()">Yönetimden çıkış yap</button>
+                </div>
+
+                <div class="tabs">
+                    <button class="active" onclick="showAdminTab('adminVehicles', this)">Araçlar</button>
+                    <button onclick="showAdminTab('adminDrivers', this)">Sürücüler</button>
+                    <button onclick="showAdminTab('adminCoupons', this)">Kuponlar</button>
+                </div>
+
+                <div id="adminVehicles" class="tab-panel active">
+                    <div class="two-col">
+                        <div class="panel">
+                            <h2>Araç formu</h2>
+                            <input type="hidden" id="vehicleId">
+                            <div class="form-grid">
+                                <label>Plaka
+                                    <input type="text" id="vehiclePlate">
+                                </label>
+                                <label>Marka
+                                    <input type="text" id="vehicleBrand">
+                                </label>
+                                <label>Model
+                                    <input type="text" id="vehicleModel">
+                                </label>
+                                <label>Yıl
+                                    <input type="number" id="vehicleYear">
+                                </label>
+                                <label class="full">Günlük fiyat
+                                    <input type="number" id="vehiclePrice" min="0" step="0.01">
+                                </label>
+                                <button onclick="aracKaydet()">Kaydet</button>
+                                <button class="secondary" onclick="aracFormTemizle()">Temizle</button>
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <h2>Araç listesi</h2>
+                            <div style="overflow-x:auto;">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Plaka</th>
+                                            <th>Araç</th>
+                                            <th>Fiyat</th>
+                                            <th>İşlem</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminVehicleTable"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adminDrivers" class="tab-panel">
+                    <div class="two-col">
+                        <div class="panel">
+                            <h2>Sürücü formu</h2>
+                            <input type="hidden" id="driverId">
+                            <div class="form-grid">
+                                <label>Ad
+                                    <input type="text" id="driverName">
+                                </label>
+                                <label>Soyad
+                                    <input type="text" id="driverSurname">
+                                </label>
+                                <label>TC
+                                    <input type="text" id="driverTc">
+                                </label>
+                                <label>Ehliyet no
+                                    <input type="text" id="driverLicense">
+                                </label>
+                                <label>Telefon
+                                    <input type="text" id="driverPhone">
+                                </label>
+                                <label>Günlük fiyat
+                                    <input type="number" id="driverPrice" min="0" step="0.01">
+                                </label>
+                                <label class="full">Fotoğraf
+                                    <input type="file" id="driverPhotoFile" accept="image/*" onchange="driverPhotoSelected(event)">
+                                </label>
+                                <input type="hidden" id="driverPhoto">
+                                <img id="driverPhotoPreview" class="photo-preview" alt="Sürücü fotoğrafı">
+                                <button onclick="surucuKaydet()">Kaydet</button>
+                                <button class="secondary" onclick="surucuFormTemizle()">Temizle</button>
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <h2>Sürücü listesi</h2>
+                            <div style="overflow-x:auto;">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Ad soyad</th>
+                                            <th>Telefon</th>
+                                            <th>Fiyat</th>
+                                            <th>Puan</th>
+                                            <th>İşlem</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminDriverTable"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adminCoupons" class="tab-panel">
+                    <div class="two-col">
+                        <div class="panel">
+                            <h2>Kupon formu</h2>
+                            <input type="hidden" id="couponId">
+                            <div class="form-grid">
+                                <label>Kod
+                                    <input type="text" id="adminCouponCode">
+                                </label>
+                                <label>İndirim oranı
+                                    <input type="number" id="adminCouponRate" min="0" max="100">
+                                </label>
+                                <label>Başlangıç
+                                    <input type="datetime-local" id="adminCouponStart">
+                                </label>
+                                <label>Bitiş
+                                    <input type="datetime-local" id="adminCouponEnd">
+                                </label>
+                                <label>Minimum tutar
+                                    <input type="number" id="adminCouponMin" min="0" step="0.01">
+                                </label>
+                                <label>Maksimum indirim
+                                    <input type="number" id="adminCouponMax" min="0" step="0.01">
+                                </label>
+                                <label>Kullanım limiti
+                                    <input type="number" id="adminCouponLimit" min="0">
+                                </label>
+                                <label>Aktif
+                                    <select id="adminCouponActive">
+                                        <option value="true">Aktif</option>
+                                        <option value="false">Pasif</option>
+                                    </select>
+                                </label>
+                                <label class="full">Açıklama
+                                    <input type="text" id="adminCouponDescription">
+                                </label>
+                                <button onclick="kuponKaydet()">Kaydet</button>
+                                <button class="secondary" onclick="kuponFormTemizle()">Temizle</button>
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <h2>Kupon listesi</h2>
+                            <div style="overflow-x:auto;">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Kod</th>
+                                            <th>Oran</th>
+                                            <th>Durum</th>
+                                            <th>İşlem</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminCouponTable"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let currentUser = null;
+        let allCars = [];
+        let allDrivers = [];
+        let allCoupons = [];
+        let availableCars = [];
+        let availableDrivers = [];
+        let selectedCar = null;
+        let selectedDriver = null;
+        let appliedCoupon = null;
+        let quoteSubtotal = 0;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setDefaultDates();
+            ['profileName', 'profileSurname'].forEach(id => {
+                document.getElementById(id).addEventListener('input', () => {
+                    setProfilePreview(document.getElementById('profilePhoto').value);
+                });
+            });
+            send({ Islem: 'FILO_LISTELE' });
+            send({ Islem: 'SURUCU_LISTELE' });
+        });
+
+        function send(payload) {
+            if (!window.chrome || !window.chrome.webview) {
+                console.log('WebView mesajı:', payload);
+                return;
+            }
+            window.chrome.webview.postMessage(JSON.stringify(payload));
+        }
+
+        function normalizeImageSource(src) {
+            const value = String(src || '').trim().replace(/^["']|["']$/g, '');
+            if (!value) return '';
+            if (/^(data:|https?:|file:|blob:)/i.test(value)) return value;
+
+            const windowsPath = value.replace(/\\/g, '/');
+            if (/^[a-zA-Z]:\//.test(windowsPath)) {
+                return encodeURI(`file:///${windowsPath}`);
+            }
+
+            return value;
+        }
+
+        function showPage(pageId, navItem) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            const activeNav = navItem || document.querySelector(`.nav-item[data-page="${pageId}"]`);
+            if (activeNav) activeNav.classList.add('active');
+
+            if (pageId === 'vehicles') send({ Islem: 'FILO_LISTELE' });
+            if (pageId === 'drivers') send({ Islem: 'SURUCU_LISTELE' });
+            if (pageId === 'orders') send({ Islem: 'KIRALAMALARIM_LISTELE' });
+            if (pageId === 'profile' && currentUser) send({ Islem: 'PROFIL_GETIR' });
+        }
+
+        function showRentTab(tabId, button) {
+            document.querySelectorAll('#rent .tab-panel').forEach(panel => panel.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            button.parentElement.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+        }
+
+        function showAdminTab(tabId, button) {
+            document.querySelectorAll('#adminContent .tab-panel').forEach(panel => panel.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            button.parentElement.querySelectorAll('button').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+        }
+
+        function setDefaultDates() {
+            const start = new Date();
+            start.setHours(start.getHours() + 2, 0, 0, 0);
+            const end = new Date(start);
+            end.setDate(end.getDate() + 1);
+            document.getElementById('rentStart').value = toInputDate(start);
+            document.getElementById('rentEnd').value = toInputDate(end);
+        }
+
+        function toInputDate(value) {
+            const date = value instanceof Date ? value : new Date(value);
+            const pad = n => String(n).padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+        }
+
+        function localDateValue(value) {
+            if (!value) return '';
+            return String(value).slice(0, 16);
+        }
+
+        function money(value) {
+            return `${Number(value || 0).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} TL`;
+        }
+
+        function daysBetween() {
+            const start = new Date(document.getElementById('rentStart').value);
+            const end = new Date(document.getElementById('rentEnd').value);
+            const diff = end.getTime() - start.getTime();
+            return Math.max(1, Math.ceil(diff / 86400000));
+        }
+
+        function vehiclePrice(vehicle) {
+            return Number(vehicle?.GunlukFiyat || vehicle?.Fiyat || 0);
+        }
+
+        function driverPrice(driver) {
+            return Number(driver?.GunlukFiyat || driver?.HizmetBedeli || 0);
+        }
+
+        function driverRatingText(driver) {
+            const rating = Number(driver?.PuanOrtalamasi || 0);
+            const count = Number(driver?.YorumSayisi || 0);
+            return count > 0 ? `${rating.toFixed(1)} / 5 (${count} yorum)` : 'Henüz puan yok';
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[char]));
+        }
+
+        function bildirimGoster(payload) {
+            const toast = document.getElementById('toast');
+            toast.className = `toast ${payload.Basarili ? 'ok' : 'bad'}`;
+            toast.textContent = payload.Mesaj || '';
+            toast.style.display = 'block';
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => toast.style.display = 'none', 3200);
+        }
+
+        function adminGiris() {
+            send({ Islem: 'ADMIN_GIRIS', Sifre: document.getElementById('adminPass').value });
+        }
+
+        function yetkiVer() {
+            document.getElementById('adminLogin').style.display = 'none';
+            document.getElementById('adminContent').style.display = 'block';
+        }
+
+        function adminCikis() {
+            document.getElementById('adminLogin').style.display = 'block';
+            document.getElementById('adminContent').style.display = 'none';
+            document.getElementById('adminPass').value = '';
+            bildirimGoster({ Basarili: true, Mesaj: 'Yönetim oturumu kapatıldı.' });
+        }
+
+        function kullaniciKayit() {
+            send({
+                Islem: 'KULLANICI_KAYIT',
+                Ad: document.getElementById('registerName').value,
+                Soyad: document.getElementById('registerSurname').value,
+                Email: document.getElementById('registerEmail').value,
+                Telefon: document.getElementById('registerPhone').value,
+                Sifre: document.getElementById('registerPassword').value,
+                FotoYolu: ''
+            });
+        }
+
+        function kullaniciGiris() {
+            send({
+                Islem: 'KULLANICI_GIRIS',
+                Email: document.getElementById('loginEmail').value,
+                Sifre: document.getElementById('loginPassword').value
+            });
+        }
+
+        function sifrePanelAc() {
+            const panel = document.getElementById('forgotPanel');
+            panel.style.display = panel.style.display === 'none' ? 'grid' : 'none';
+            const email = document.getElementById('loginEmail').value;
+            if (email && !document.getElementById('forgotEmail').value) {
+                document.getElementById('forgotEmail').value = email;
+            }
+        }
+
+        function sifreKoduGonder() {
+            send({
+                Islem: 'SIFRE_KOD_GONDER',
+                Email: document.getElementById('forgotEmail').value
+            });
+        }
+
+        function sifreKodGonderildi(payload) {
+            document.getElementById('forgotEmail').value = payload.Email || document.getElementById('forgotEmail').value;
+            document.getElementById('forgotCode').focus();
+        }
+
+        function sifreYenile() {
+            send({
+                Islem: 'SIFRE_YENILE',
+                Email: document.getElementById('forgotEmail').value,
+                Kod: document.getElementById('forgotCode').value,
+                YeniSifre: document.getElementById('forgotNewPassword').value
+            });
+        }
+
+        function sifreYenilendi() {
+            document.getElementById('loginEmail').value = document.getElementById('forgotEmail').value;
+            document.getElementById('forgotCode').value = '';
+            document.getElementById('forgotNewPassword').value = '';
+            document.getElementById('forgotPanel').style.display = 'none';
+            document.getElementById('loginPassword').focus();
+        }
+
+        function kullaniciCikis() {
+            send({ Islem: 'KULLANICI_CIKIS' });
+        }
+
+        function oturumBasarili(user) {
+            currentUser = user;
+            document.getElementById('sessionName').textContent = user.TamAd || `${user.Ad || ''} ${user.Soyad || ''}`.trim();
+            document.getElementById('sessionMail').textContent = user.Email || '';
+            document.getElementById('sessionButton').textContent = 'Profilim';
+            profilYazdir(user);
+        }
+
+        function oturumKapatildi() {
+            currentUser = null;
+            document.getElementById('sessionName').textContent = 'Misafir';
+            document.getElementById('sessionMail').textContent = 'Hesap aç veya giriş yap';
+            document.getElementById('sessionButton').textContent = 'Giriş yap';
+            ['profileName', 'profileSurname', 'profileEmail', 'profilePhone', 'profilePhoto', 'profilePhotoFile'].forEach(id => document.getElementById(id).value = '');
+            setProfilePreview('');
+            setProfilePhotoName('');
+            kiralamalarimYazdir([]);
+            bildirimGoster({ Basarili: true, Mesaj: 'Oturum kapatıldı.' });
+        }
+
+        function profilYazdir(user) {
+            if (!user || !user.KullaniciId) return;
+            document.getElementById('profileName').value = user.Ad || '';
+            document.getElementById('profileSurname').value = user.Soyad || '';
+            document.getElementById('profileEmail').value = user.Email || '';
+            document.getElementById('profilePhone').value = user.Telefon || '';
+            document.getElementById('profilePhoto').value = user.FotoYolu || '';
+            document.getElementById('profilePhotoFile').value = '';
+            setProfilePreview(user.FotoYolu || '');
+            setProfilePhotoName(user.FotoYolu ? 'Kayıtlı profil fotoğrafı' : '');
+        }
+
+        function profilePhotoSelected(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                document.getElementById('profilePhoto').value = reader.result;
+                setProfilePreview(reader.result);
+                setProfilePhotoName(file.name);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function profilePhotoClear() {
+            document.getElementById('profilePhoto').value = '';
+            document.getElementById('profilePhotoFile').value = '';
+            setProfilePreview('');
+            setProfilePhotoName('');
+        }
+
+        function setProfilePhotoName(name) {
+            document.getElementById('profilePhotoName').textContent = name || 'Fotoğraf seçilmedi';
+        }
+
+        function profileInitials() {
+            const name = document.getElementById('profileName').value || (currentUser && currentUser.Ad) || '';
+            const surname = document.getElementById('profileSurname').value || (currentUser && currentUser.Soyad) || '';
+            return `${name.charAt(0)}${surname.charAt(0)}`.trim().toUpperCase() || 'P';
+        }
+
+        function setProfilePreview(src) {
+            const preview = document.getElementById('profilePhotoPreview');
+            const initials = document.getElementById('profilePhotoInitials');
+            const imageSrc = normalizeImageSource(src);
+            initials.textContent = profileInitials();
+
+            if (!imageSrc) {
+                preview.removeAttribute('src');
+                preview.style.display = 'none';
+                initials.style.display = 'block';
+                return;
+            }
+
+            preview.onload = () => {
+                preview.style.display = 'block';
+                initials.style.display = 'none';
+            };
+            preview.onerror = () => {
+                preview.removeAttribute('src');
+                preview.style.display = 'none';
+                initials.style.display = 'block';
+            };
+            preview.src = imageSrc;
+        }
+
+        function profilGuncelle() {
+            send({
+                Islem: 'PROFIL_GUNCELLE',
+                Ad: document.getElementById('profileName').value,
+                Soyad: document.getElementById('profileSurname').value,
+                Email: document.getElementById('profileEmail').value,
+                Telefon: document.getElementById('profilePhone').value,
+                FotoYolu: document.getElementById('profilePhoto').value
+            });
+        }
+
+        function listeyiYazdir(cars) {
+            allCars = cars || [];
+            const container = document.getElementById('vehicle-container');
+            if (!allCars.length) {
+                container.innerHTML = '<div class="empty">Araç kaydı bulunamadı.</div>';
+                return;
+            }
+
+            container.innerHTML = allCars.map(car => `
+                <div class="item">
+                    <div class="meta">
+                        <span>${car.Plaka || ''}</span>
+                        <span class="status ${String(car.Durum || '').includes('Musait') || String(car.Durum || '').includes('Müsait') ? 'ok' : 'warn'}">${car.Durum || 'Durum yok'}</span>
+                    </div>
+                    <h3>${car.Marka || ''} ${car.Model || ''}</h3>
+                    <div class="meta">
+                        <span>${car.Yil || ''}</span>
+                        <span class="price">${money(vehiclePrice(car))} / gün</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function suruculeriYazdir(drivers) {
+            allDrivers = drivers || [];
+            const container = document.getElementById('driver-container');
+            if (!allDrivers.length) {
+                container.innerHTML = '<div class="empty">Sürücü kaydı bulunamadı.</div>';
+                return;
+            }
+
+            container.innerHTML = allDrivers.map(driver => `
+                <div class="item">
+                    <div class="meta">
+                        <span>${driver.EhliyetNo || 'Ehliyet bilgisi yok'}</span>
+                        <span class="status ${driver.IsBusy ? 'warn' : 'ok'}">${driver.IsBusy ? 'Meşgul' : 'Müsait'}</span>
+                    </div>
+                    <h3>${driver.Ad || ''} ${driver.Soyad || ''}</h3>
+                    <div class="meta">
+                        <span>${driver.Telefon || ''}</span>
+                        <span class="price">${money(driverPrice(driver))} / gün</span>
+                    </div>
+                    <div class="driver-rating">${driverRatingText(driver)}</div>
+                    ${driver.SonYorum ? `<div class="driver-comment">"${escapeHtml(driver.SonYorum)}"</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function musaitlikAra() {
+            const start = document.getElementById('rentStart').value;
+            const end = document.getElementById('rentEnd').value;
+            if (!start || !end || new Date(end) <= new Date(start)) {
+                bildirimGoster({ Basarili: false, Mesaj: 'Geçerli bir tarih aralığı seç.' });
+                return;
+            }
+
+            selectedCar = null;
+            selectedDriver = null;
+            appliedCoupon = null;
+            send({ Islem: 'MUSAITLIK_ARA', Baslangic: start, Bitis: end });
+            renderQuote();
+        }
+
+        function musaitlikYazdir(payload) {
+            availableCars = payload.Araclar || [];
+            availableDrivers = payload.Suruculer || [];
+
+            document.getElementById('availableCarList').innerHTML = availableCars.length
+                ? availableCars.map(car => `
+                    <div class="item" id="rentCar${car.AracId}">
+                        <div class="meta"><span>${car.Plaka || ''}</span><span class="price">${money(vehiclePrice(car))} / gün</span></div>
+                        <h3>${car.Marka || ''} ${car.Model || ''}</h3>
+                        <button class="secondary" onclick="selectCar(${car.AracId})">Bu aracı seç</button>
+                    </div>
+                `).join('')
+                : '<div class="empty">Bu tarih aralığında uygun araç yok.</div>';
+
+            document.getElementById('availableDriverList').innerHTML = availableDrivers.length
+                ? availableDrivers.map(driver => `
+                    <div class="item" id="rentDriver${driver.SurucuId}">
+                        <div class="meta"><span>${driver.EhliyetNo || ''}</span><span class="price">${money(driverPrice(driver))} / gün</span></div>
+                        <h3>${driver.Ad || ''} ${driver.Soyad || ''}</h3>
+                        <div class="driver-rating">${driverRatingText(driver)}</div>
+                        <button class="secondary" onclick="selectDriver(${driver.SurucuId})">Bu sürücüyü seç</button>
+                    </div>
+                `).join('')
+                : '<div class="empty">Bu tarih aralığında uygun sürücü yok.</div>';
+        }
+
+        function selectCar(id) {
+            selectedCar = availableCars.find(car => Number(car.AracId) === Number(id));
+            document.querySelectorAll('[id^="rentCar"]').forEach(item => item.classList.remove('selected'));
+            const item = document.getElementById(`rentCar${id}`);
+            if (item) item.classList.add('selected');
+            appliedCoupon = null;
+            renderQuote();
+        }
+
+        function selectDriver(id) {
+            selectedDriver = availableDrivers.find(driver => Number(driver.SurucuId) === Number(id));
+            document.querySelectorAll('[id^="rentDriver"]').forEach(item => item.classList.remove('selected'));
+            const item = document.getElementById(`rentDriver${id}`);
+            if (item) item.classList.add('selected');
+            appliedCoupon = null;
+            renderQuote();
+        }
+
+        function renderQuote() {
+            const days = daysBetween();
+            const carTotal = selectedCar ? vehiclePrice(selectedCar) * days : 0;
+            const driverTotal = selectedDriver ? driverPrice(selectedDriver) * days : 0;
+            quoteSubtotal = carTotal + driverTotal;
+            const discount = appliedCoupon && appliedCoupon.Basarili ? Number(appliedCoupon.IndirimTutari || 0) : 0;
+            const total = Math.max(0, quoteSubtotal - discount);
+
+            document.getElementById('quoteCar').textContent = selectedCar ? `${selectedCar.Marka} ${selectedCar.Model}` : 'Seçilmedi';
+            document.getElementById('quoteDriver').textContent = selectedDriver ? `${selectedDriver.Ad} ${selectedDriver.Soyad}` : 'Seçilmedi';
+            document.getElementById('quoteSubtotal').textContent = money(quoteSubtotal);
+            document.getElementById('quoteDiscount').textContent = money(discount);
+            document.getElementById('quoteTotal').textContent = money(total);
+        }
+
+        function kuponUygula() {
+            if (!quoteSubtotal) {
+                bildirimGoster({ Basarili: false, Mesaj: 'Önce araç veya sürücü seç.' });
+                return;
+            }
+
+            send({
+                Islem: 'KUPON_UYGULA',
+                KuponKodu: document.getElementById('couponCode').value,
+                AraToplam: quoteSubtotal
+            });
+        }
+
+        function kuponSonucuYazdir(result) {
+            appliedCoupon = result;
+            renderQuote();
+            bildirimGoster({ Basarili: result.Basarili, Mesaj: result.Mesaj });
+        }
+
+        function kiralamaOlustur() {
+            if (!currentUser) {
+                bildirimGoster({ Basarili: false, Mesaj: 'Önce giriş yapmalısın.' });
+                showPage('profile');
+                return;
+            }
+            if (!selectedCar && !selectedDriver) {
+                bildirimGoster({ Basarili: false, Mesaj: 'Araç veya sürücü seç.' });
+                return;
+            }
+
+            const days = daysBetween();
+            const carTotal = selectedCar ? vehiclePrice(selectedCar) * days : 0;
+            const driverTotal = selectedDriver ? driverPrice(selectedDriver) * days : 0;
+            const discount = appliedCoupon && appliedCoupon.Basarili ? Number(appliedCoupon.IndirimTutari || 0) : 0;
+
+            send({
+                Islem: 'KIRALAMA_OLUSTUR',
+                AracId: selectedCar ? selectedCar.AracId : null,
+                SurucuId: selectedDriver ? selectedDriver.SurucuId : null,
+                KuponId: appliedCoupon && appliedCoupon.Basarili ? appliedCoupon.KuponId : null,
+                Baslangic: document.getElementById('rentStart').value,
+                Bitis: document.getElementById('rentEnd').value,
+                AracFiyati: carTotal,
+                SurucuFiyati: driverTotal,
+                IndirimTutari: discount,
+                ToplamFiyat: Math.max(0, carTotal + driverTotal - discount)
+            });
+        }
+
+        function kiralamaOlustu() {
+            selectedCar = null;
+            selectedDriver = null;
+            appliedCoupon = null;
+            document.getElementById('couponCode').value = '';
+            renderQuote();
+            showPage('orders');
+        }
+
+        function kiralamalarimYazdir(rows) {
+            const container = document.getElementById('ordersContainer');
+            if (!currentUser) {
+                container.innerHTML = '<div class="empty">İşlemlerini görmek için giriş yap.</div>';
+                return;
+            }
+            if (!rows || !rows.length) {
+                container.innerHTML = '<div class="empty">Henüz kiralama işlemin yok.</div>';
+                return;
+            }
+
+            container.innerHTML = `
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Seçim</th>
+                                <th>Tarih</th>
+                                <th>Durum</th>
+                                <th>Tutar</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rows.map(row => {
+                                const title = [row.Plaka, row.Marka, row.Model, row.SurucuAd, row.SurucuSoyad].filter(Boolean).join(' ');
+                                const canCancel = ['Beklemede', 'Aktif'].includes(String(row.Durum || ''));
+                                const canReview = Number(row.SurucuId || 0) > 0 && String(row.Durum || '') !== 'IptalEdildi';
+                                return `
+                                    <tr>
+                                        <td>${title || row.KiralamaTipi || ''}</td>
+                                        <td>${formatDate(row.BaslangicTarihi)} - ${formatDate(row.BitisTarihi)}</td>
+                                        <td><span class="status ${statusClass(row.Durum)}">${row.Durum || ''}</span></td>
+                                        <td>${money(row.ToplamFiyat)}</td>
+                                        <td>
+                                            <div class="order-actions">
+                                                ${canCancel ? `<button class="danger" onclick="kiralamaIptal(${row.KiralamaId})">İptal et</button>` : ''}
+                                                ${canReview ? reviewForm(row) : ''}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function reviewForm(row) {
+            const rating = Number(row.VerilenPuan || 0);
+            const comment = escapeHtml(row.Yorum || '');
+            const summary = rating > 0 ? `Kaydedilen puan: ${rating}/5` : 'Henüz değerlendirilmedi';
+
+            return `
+                <div class="review-box">
+                    <div class="review-row">
+                        <select id="driverRating${row.KiralamaId}">
+                            ${ratingOptions(rating)}
+                        </select>
+                        <button class="secondary" onclick="surucuDegerlendir(${row.KiralamaId})">Değerlendir</button>
+                    </div>
+                    <textarea id="driverComment${row.KiralamaId}" maxlength="1000" placeholder="Yorum">${comment}</textarea>
+                    <div class="review-summary">${summary}</div>
+                </div>
+            `;
+        }
+
+        function ratingOptions(selected) {
+            return [
+                '<option value="0">Puan seç</option>',
+                ...[1, 2, 3, 4, 5].map(value => `<option value="${value}" ${Number(selected) === value ? 'selected' : ''}>${value} / 5</option>`)
+            ].join('');
+        }
+
+        function surucuDegerlendir(kiralamaId) {
+            const rating = Number(document.getElementById(`driverRating${kiralamaId}`).value || 0);
+            const comment = document.getElementById(`driverComment${kiralamaId}`).value.trim();
+
+            if (rating < 1 || rating > 5) {
+                bildirimGoster({ Basarili: false, Mesaj: '1 ile 5 arasında bir puan seç.' });
+                return;
+            }
+
+            send({
+                Islem: 'SURUCU_DEGERLENDIR',
+                KiralamaId: kiralamaId,
+                Puan: rating,
+                Yorum: comment
+            });
+        }
+
+        function kiralamaIptal(id) {
+            const neden = prompt('İptal nedeni');
+            send({ Islem: 'KIRALAMA_IPTAL', KiralamaId: id, IptalNedeni: neden || '' });
+        }
+
+        function kiralamalarimiTemizle() {
+            if (!currentUser) {
+                bildirimGoster({ Basarili: false, Mesaj: 'Kayıtları temizlemek için giriş yapmalısın.' });
+                return;
+            }
+
+            if (confirm('Bu kullanıcıya ait tüm kiralama kayıtları silinsin mi?')) {
+                send({ Islem: 'KIRALAMALARIM_TEMIZLE' });
+            }
+        }
+
+        function statusClass(status) {
+            const value = String(status || '');
+            if (value === 'IptalEdildi') return 'bad';
+            if (value === 'Tamamlandi') return 'ok';
+            return 'warn';
+        }
+
+        function formatDate(value) {
+            if (!value) return '';
+            return new Date(value).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
+        }
+
+        function adminTabloYazdir(cars) {
+            allCars = cars || [];
+            const tbody = document.getElementById('adminVehicleTable');
+            tbody.innerHTML = allCars.map(car => `
+                <tr>
+                    <td>${car.Plaka || ''}</td>
+                    <td>${car.Marka || ''} ${car.Model || ''}</td>
+                    <td>${money(vehiclePrice(car))}</td>
+                    <td class="actions">
+                        <button class="secondary" onclick="aracDuzenle(${car.AracId})">Düzenle</button>
+                        <button class="danger" onclick="aracSil(${car.AracId})">Sil</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function aracKaydet() {
+            const id = document.getElementById('vehicleId').value;
+            const payload = {
+                Islem: id ? 'ARAC_GUNCELLE' : 'ARAC_EKLE',
+                AracId: id ? Number(id) : 0,
+                Plaka: document.getElementById('vehiclePlate').value,
+                Marka: document.getElementById('vehicleBrand').value,
+                Model: document.getElementById('vehicleModel').value,
+                Yil: Number(document.getElementById('vehicleYear').value || 0),
+                GunlukFiyat: Number(document.getElementById('vehiclePrice').value || 0)
+            };
+            send(payload);
+            aracFormTemizle();
+        }
+
+        function aracDuzenle(id) {
+            const car = allCars.find(item => Number(item.AracId) === Number(id));
+            if (!car) return;
+            document.getElementById('vehicleId').value = car.AracId;
+            document.getElementById('vehiclePlate').value = car.Plaka || '';
+            document.getElementById('vehicleBrand').value = car.Marka || '';
+            document.getElementById('vehicleModel').value = car.Model || '';
+            document.getElementById('vehicleYear').value = car.Yil || '';
+            document.getElementById('vehiclePrice').value = vehiclePrice(car);
+        }
+
+        function aracSil(id) {
+            if (confirm('Bu aracı silmek istiyor musun?')) send({ Islem: 'ARAC_SIL', Id: id });
+        }
+
+        function aracFormTemizle() {
+            ['vehicleId', 'vehiclePlate', 'vehicleBrand', 'vehicleModel', 'vehicleYear', 'vehiclePrice'].forEach(id => document.getElementById(id).value = '');
+        }
+
+        function adminSurucuYazdir(drivers) {
+            allDrivers = drivers || [];
+            const tbody = document.getElementById('adminDriverTable');
+            tbody.innerHTML = allDrivers.map(driver => `
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            ${driver.FotoYolu ? `<img class="thumb" src="${normalizeImageSource(driver.FotoYolu)}" alt="">` : '<div class="thumb"></div>'}
+                            <span>${driver.Ad || ''} ${driver.Soyad || ''}</span>
+                        </div>
+                    </td>
+                    <td>${driver.Telefon || ''}</td>
+                    <td>${money(driverPrice(driver))}</td>
+                    <td>${driverRatingText(driver)}</td>
+                    <td class="actions">
+                        <button class="secondary" onclick="surucuDuzenle(${driver.SurucuId})">Düzenle</button>
+                        <button class="danger" onclick="surucuSil(${driver.SurucuId})">Sil</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function driverPhotoSelected(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                document.getElementById('driverPhoto').value = reader.result;
+                setDriverPreview(reader.result);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setDriverPreview(src) {
+            const preview = document.getElementById('driverPhotoPreview');
+            const imageSrc = normalizeImageSource(src);
+            if (!imageSrc) {
+                preview.removeAttribute('src');
+                preview.style.display = 'none';
+                return;
+            }
+
+            preview.src = imageSrc;
+            preview.style.display = 'block';
+        }
+
+        function surucuKaydet() {
+            const id = document.getElementById('driverId').value;
+            send({
+                Islem: id ? 'SURUCU_GUNCELLE' : 'SURUCU_EKLE',
+                SurucuId: id ? Number(id) : 0,
+                Ad: document.getElementById('driverName').value,
+                Soyad: document.getElementById('driverSurname').value,
+                TC: document.getElementById('driverTc').value,
+                EhliyetNo: document.getElementById('driverLicense').value,
+                Telefon: document.getElementById('driverPhone').value,
+                FotoYolu: document.getElementById('driverPhoto').value,
+                GunlukFiyat: Number(document.getElementById('driverPrice').value || 0)
+            });
+            surucuFormTemizle();
+        }
+
+        function surucuDuzenle(id) {
+            const driver = allDrivers.find(item => Number(item.SurucuId) === Number(id));
+            if (!driver) return;
+            document.getElementById('driverId').value = driver.SurucuId;
+            document.getElementById('driverName').value = driver.Ad || '';
+            document.getElementById('driverSurname').value = driver.Soyad || '';
+            document.getElementById('driverTc').value = driver.TC || '';
+            document.getElementById('driverLicense').value = driver.EhliyetNo || '';
+            document.getElementById('driverPhone').value = driver.Telefon || '';
+            document.getElementById('driverPhoto').value = driver.FotoYolu || '';
+            setDriverPreview(driver.FotoYolu || '');
+            document.getElementById('driverPrice').value = driverPrice(driver);
+        }
+
+        function surucuSil(id) {
+            if (confirm('Bu sürücüyü silmek istiyor musun?')) send({ Islem: 'SURUCU_SIL', Id: id });
+        }
+
+        function surucuFormTemizle() {
+            ['driverId', 'driverName', 'driverSurname', 'driverTc', 'driverLicense', 'driverPhone', 'driverPhoto', 'driverPrice', 'driverPhotoFile'].forEach(id => document.getElementById(id).value = '');
+            setDriverPreview('');
+        }
+
+        function kuponlariYazdir(coupons) {
+            allCoupons = coupons || [];
+            const tbody = document.getElementById('adminCouponTable');
+            tbody.innerHTML = allCoupons.map(coupon => `
+                <tr>
+                    <td>${coupon.KuponKodu || ''}</td>
+                    <td>%${coupon.IndirimOrani || 0}</td>
+                    <td><span class="status ${coupon.AktifMi ? 'ok' : 'bad'}">${coupon.AktifMi ? 'Aktif' : 'Pasif'}</span></td>
+                    <td class="actions">
+                        <button class="secondary" onclick="kuponDuzenle(${coupon.KuponId})">Düzenle</button>
+                        <button class="danger" onclick="kuponSil(${coupon.KuponId})">Pasife al</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function kuponKaydet() {
+            const id = document.getElementById('couponId').value;
+            send({
+                Islem: id ? 'KUPON_GUNCELLE' : 'KUPON_EKLE',
+                KuponId: id ? Number(id) : 0,
+                KuponKodu: document.getElementById('adminCouponCode').value,
+                IndirimOrani: Number(document.getElementById('adminCouponRate').value || 0),
+                BaslangicTarihi: document.getElementById('adminCouponStart').value || null,
+                BitisTarihi: document.getElementById('adminCouponEnd').value || null,
+                MinimumKiralamaTutari: Number(document.getElementById('adminCouponMin').value || 0),
+                MaksimumIndirimTutari: document.getElementById('adminCouponMax').value ? Number(document.getElementById('adminCouponMax').value) : null,
+                KullanimLimiti: document.getElementById('adminCouponLimit').value ? Number(document.getElementById('adminCouponLimit').value) : null,
+                AktifMi: document.getElementById('adminCouponActive').value === 'true',
+                Aciklama: document.getElementById('adminCouponDescription').value
+            });
+            kuponFormTemizle();
+        }
+
+        function kuponDuzenle(id) {
+            const coupon = allCoupons.find(item => Number(item.KuponId) === Number(id));
+            if (!coupon) return;
+            document.getElementById('couponId').value = coupon.KuponId;
+            document.getElementById('adminCouponCode').value = coupon.KuponKodu || '';
+            document.getElementById('adminCouponRate').value = coupon.IndirimOrani || 0;
+            document.getElementById('adminCouponStart').value = localDateValue(coupon.BaslangicTarihi);
+            document.getElementById('adminCouponEnd').value = localDateValue(coupon.BitisTarihi);
+            document.getElementById('adminCouponMin').value = coupon.MinimumKiralamaTutari || 0;
+            document.getElementById('adminCouponMax').value = coupon.MaksimumIndirimTutari || '';
+            document.getElementById('adminCouponLimit').value = coupon.KullanimLimiti || '';
+            document.getElementById('adminCouponActive').value = coupon.AktifMi ? 'true' : 'false';
+            document.getElementById('adminCouponDescription').value = coupon.Aciklama || '';
+        }
+
+        function kuponSil(id) {
+            if (confirm('Bu kuponu pasife almak istiyor musun?')) send({ Islem: 'KUPON_SIL', Id: id });
+        }
+
+        function kuponFormTemizle() {
+            ['couponId', 'adminCouponCode', 'adminCouponRate', 'adminCouponStart', 'adminCouponEnd', 'adminCouponMin', 'adminCouponMax', 'adminCouponLimit', 'adminCouponDescription'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('adminCouponActive').value = 'true';
+        }
+    </script>
+</body>
+</html>
